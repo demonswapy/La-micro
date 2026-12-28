@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6b700">
+<meta name="referrer" content="no-referrer">
+<title>La Micro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--am:#f6b700;--ink:#17150f;--ro:#c9261d;--ve:#0c6b4f;--pa:#fffdf5}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--am);color:var(--ink);font:17px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:auto;padding:14px 16px 40px;display:grid;gap:16px}
+h1,h2,.num{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:40px}h2{font-size:22px}p{margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--pa);padding:10px 16px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:var(--ink);display:inline-block}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ro);outline-offset:2px}
+.pri{background:var(--ink);color:#fff}.roj{background:var(--ro);color:#fff}
+.big{width:100%;min-height:60px;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.box{background:var(--pa);border-radius:16px;padding:16px;display:grid;gap:12px}
+input[type=text],input[type=number],select{width:100%;min-height:48px;font-size:16px;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:#fff}
+label{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.chips span{display:block;min-height:44px;padding:9px 14px;border:2px solid var(--ink);border-radius:99px;background:#fff}
+.chips input:checked+span{background:var(--ink);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--ro);outline-offset:2px}
+ol{margin:0;padding-left:22px;display:grid;gap:10px}
+code{background:#f1e9cf;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere;font-size:15px}
+.msg{background:var(--ro);color:#fff;border-radius:12px;padding:12px 14px;font-weight:500}
+.msg a{color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header button{min-height:44px;padding:6px 14px}
+svg.bus{display:block;width:100%;max-height:44vh}
+.on .eq{animation:eq .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+.on .eq:nth-child(2n){animation-duration:.45s}.on .eq:nth-child(3n){animation-duration:.95s}
+.eq{transform:scaleY(.15);transform-box:fill-box;transform-origin:bottom}
+@keyframes eq{to{transform:scaleY(1)}}
+.marc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.marc div{background:#ffd75a;border-radius:12px;padding:8px 12px;font-size:15px}
+.marc .act{background:var(--ink);color:#fff}
+.marc b{display:block;overflow-wrap:anywhere}
+.ruta{position:relative;display:grid;gap:6px;padding-left:30px}
+.ruta::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:6px;border-radius:3px;background:var(--ve)}
+.par{position:relative;display:flex;gap:12px;align-items:center;padding:4px 0}
+.par::before{content:"";position:absolute;left:-29px;top:50%;width:16px;height:16px;margin-top:-10px;border-radius:50%;background:#fff;border:4px solid var(--ve)}
+.par .num{font-size:24px;flex:none;width:76px}
+.par small{font-size:15px;line-height:1.3}
+.sl{min-height:44px;padding:6px;border-style:dashed;background:transparent;width:100%;font-weight:500}
+.sl.yo{background:var(--ink);color:#fff;border-style:solid}
+.sl.rob{background:var(--ro);color:#fff;border-style:solid}
+.info{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.info img{width:96px;height:96px;border-radius:6px;background:#eee}
+.info .num{font-size:44px}
+.info b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.ver{font-weight:700;padding:10px 14px;border-radius:10px;color:#fff;background:var(--ro)}.ver.ok{background:var(--ve)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,480px);max-height:88vh;overflow:auto;background:var(--pa);color:var(--ink)}
+dialog::backdrop{background:#17150fb3}
+dialog form,dialog>div{display:grid;gap:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline}
+hr{width:100%;border:0;border-top:2px solid #e8dfc2;margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.on .eq{transform:scaleY(.7)}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="marca">La Micro</h1><button id="bAj" hidden>Ajustes</button></header>
+<p class="msg" id="msg" role="alert" hidden></p>
+
+<section id="vConf" class="box" hidden>
+<h2>Conecta tu Spotify</h2>
+<ol>
+<li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> con tu cuenta Premium y toca <b>Create app</b>.</li>
+<li>Pon cualquier nombre y descripción. En <b>Redirect URI</b> pega esto y agrégalo:<br><code id="ruri"></code> <button id="bCop" style="margin-top:8px">Copiar dirección</button></li>
+<li>Marca <b>Web API</b> y <b>Web Playback SDK</b> si aparecen, acepta los términos y guarda.</li>
+<li>Copia el <b>Client ID</b> y pégalo aquí. El Client Secret no se usa: no lo compartas.</li>
+</ol>
+<label for="cid">Client ID</label>
+<input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="pri big" id="bCon">Conectar con Spotify</button>
+</section>
+
+<section id="vIni" hidden style="display:grid;gap:16px">
+<p>Escucha la canción, adivina el año y ubícala en tu recorrido. Gana quien complete primero su ruta.</p>
+<div class="box">
+<h2>Cómo jugar</h2>
+<div class="chips" id="cMod"></div>
+<div id="soloRuta" style="display:grid;gap:12px">
+<b>Equipos</b><div id="eqs" style="display:grid;gap:8px"></div>
+<div class="row"><button id="bMas">Agregar equipo</button><button id="bMen">Quitar equipo</button></div>
+<b>Canciones para ganar</b><div class="chips" id="cMet"></div>
+</div>
+<b>Décadas</b><div class="chips" id="cDec"></div>
+<p id="cuenta"></p>
+</div>
+<button class="pri big" id="bEmp">Empezar</button>
+<button id="bCont" hidden>Continuar la partida guardada</button>
+</section>
+
+<section id="vJue" hidden style="display:grid;gap:16px">
+<div class="marc" id="marc"></div>
+<svg class="bus" id="bus" viewBox="0 0 360 250" role="img" aria-label="Micro amarilla">
+<rect x="8" y="226" width="344" height="12" rx="6" fill="#d79c00"/>
+<rect x="58" y="204" width="44" height="34" rx="8" fill="#17150f"/><rect x="258" y="204" width="44" height="34" rx="8" fill="#17150f"/>
+<path d="M44 40Q46 8 84 8H276Q314 8 316 40V212H44Z" fill="#fffdf5" stroke="#17150f" stroke-width="5"/>
+<path d="M46 148H314V212H46Z" fill="#f6b700" stroke="#17150f" stroke-width="5"/>
+<rect x="66" y="18" width="228" height="42" rx="6" fill="#17150f"/>
+<text id="letr" x="180" y="50" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="26" fill="#ffd21f">¿QUÉ AÑO?</text>
+<rect x="60" y="68" width="240" height="72" rx="10" fill="#1d5568" stroke="#17150f" stroke-width="5"/>
+<g id="eqz" fill="#ffd21f"></g>
+<path d="M180 70V138" stroke="#17150f" stroke-width="5"/>
+<path d="M44 74H26V112H36M316 74H334V112H324" fill="none" stroke="#17150f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="80" cy="176" r="14" fill="#fff8d0" stroke="#17150f" stroke-width="5"/><circle cx="280" cy="176" r="14" fill="#fff8d0" stroke="#17150f" stroke-width="5"/>
+<path d="M126 166H234M126 178H234M126 190H234" stroke="#17150f" stroke-width="5" stroke-linecap="round"/>
+<rect x="36" y="200" width="288" height="16" rx="8" fill="#c9261d" stroke="#17150f" stroke-width="5"/>
+</svg>
+<div class="row"><button class="roj big" id="bPlay" style="flex:2 1 160px">Reproducir</button><button id="bRei" style="flex:1 1 90px">Desde el inicio</button></div>
+<div id="info" class="box" hidden aria-live="polite"></div>
+<div id="acc" style="display:grid;gap:10px"></div>
+<div id="ruta"></div>
+</section>
+</main>
+
+<dialog id="dAj"><div>
+<h2>Ajustes</h2>
+<label for="sal">Dónde suena la música</label>
+<select id="sal"><option value="web">En esta página (no revela el título)</option><option value="app">En la app de Spotify u otro parlante</option></select>
+<div id="dispBox" hidden style="display:grid;gap:8px"><select id="disp" aria-label="Dispositivo"></select><button id="bDisp">Buscar dispositivos</button><p>Ojo: en este modo la app de Spotify y la pantalla de bloqueo sí muestran el título.</p></div>
+<hr>
+<b>Agregar una canción al mazo</b>
+<input type="text" id="nT" placeholder="Título" aria-label="Título"><input type="text" id="nA" placeholder="Artista" aria-label="Artista"><input type="number" id="nY" placeholder="Año" aria-label="Año" inputmode="numeric" min="1950" max="2030">
+<button id="bAdd">Agregar canción</button><p id="addM" role="status"></p>
+<hr>
+<button id="bSalir">Terminar partida</button>
+<button id="bOut">Desconectar Spotify</button>
+<button class="pri" id="bCer">Listo</button>
+</div></dialog>
+
+<script>
+{
+/* Opcional: pega aquí tu Client ID entre las comillas y nadie tendrá que escribirlo. */
+const CLIENT_ID_FIJO = "";
+
+/* Mazo: año de la primera edición | título | artista | (opcional) texto para reconocer al artista */
+const MAZO = `
+1970|Los momentos|Blops
+1970|Y volveré|Los Ángeles Negros
+1970|Murió la flor|Los Ángeles Negros
+1970|Venceremos|Inti-Illimani
+1971|El derecho de vivir en paz|Víctor Jara
+1972|Luchín|Víctor Jara
+1974|Manifiesto|Víctor Jara
+1972|Todos juntos|Los Jaivas
+1972|Mira niñita|Los Jaivas
+1975|La conquistada|Los Jaivas
+1973|El pueblo unido jamás será vencido|Quilapayún
+1975|Tu cariño se me va|Buddy Richard
+1976|Candombe para José|Illapu
+1977|Un café para Platón|Fernando Ubiergo
+1977|Un año más|Los Vikings 5|viking
+1977|Brevemente gente|Florcita Motuda
+1978|El tiempo en las bastillas|Fernando Ubiergo
+1979|Samba landó|Inti-Illimani
+1979|Vuelvo|Inti-Illimani
+1981|Sube a nacer conmigo hermano|Los Jaivas
+1981|La poderosa muerte|Los Jaivas
+1981|A mi ciudad|Santiago del Nuevo Extremo
+1981|Hijo del sol luminoso|Congreso
+1983|El viaje|Schwenke & Nilo|schwenke
+1984|La voz de los '80|Los Prisioneros
+1984|Sexo|Los Prisioneros
+1984|Paramar|Los Prisioneros
+1984|Latinoamérica es un pueblo al sur de Estados Unidos|Los Prisioneros
+1984|¿Quién mató a Marilyn?|Los Prisioneros
+1985|Que cante la vida|Alberto Plaza
+1985|Calibraciones|Aparato Raro
+1986|El baile de los que sobran|Los Prisioneros
+1986|Muevan las industrias|Los Prisioneros
+1986|¿Por qué no se van?|Los Prisioneros
+1986|Quieren dinero|Los Prisioneros
+1986|Ella llora|Upa!|upa
+1986|Yo la quería|Electrodomésticos
+1987|Maldito sudaca|Los Prisioneros
+1987|Un nuevo baile|Emociones Clandestinas
+1988|We are sudamerican rockers|Los Prisioneros
+1988|El hombre que yo amo|Myriam Hernández
+1988|Ay amor|Myriam Hernández
+1988|Algo está pasando|De Kiruza
+1990|Tren al sur|Los Prisioneros
+1990|Estrechez de corazón|Los Prisioneros
+1990|Corazones rojos|Los Prisioneros
+1990|Con suavidad|Los Prisioneros
+1990|Te pareces tanto a él|Myriam Hernández
+1990|Peligroso amor|Myriam Hernández
+1990|Desiertos|La Ley
+1991|Prisioneros de la piel|La Ley
+1991|Tejedores de ilusión|La Ley
+1991|He barrido el sol|Los Tres
+1991|Un amor violento|Los Tres
+1991|La primera vez|Los Tres
+1991|Vuelvo para vivir|Illapu
+1991|Los pitutos|Sexual Democracia
+1993|Lejos del amor|Illapu
+1993|Gato por liebre|Los Tres
+1993|Mi casa en el árbol|Jorge González
+1993|Esta es para hacerte feliz|Jorge González
+1994|Esperando nada|Nicole
+1995|Déjate caer|Los Tres
+1995|La espada y la pared|Los Tres
+1995|Hojas de té|Los Tres
+1995|Día cero|La Ley
+1995|El duelo|La Ley
+1995|Cielo market|La Ley
+1995|Cuando respiro en tu boca|Lucybell
+1995|De sudor y ternura|Lucybell
+1995|Vete|Lucybell
+1995|Mágico|Joe Vasconcellos
+1995|Las seis|Joe Vasconcellos
+1995|Huellas|Joe Vasconcellos
+1995|Sólo por esta noche|Joe Vasconcellos
+1995|Compromiso|Javiera y Los Imposibles|javiera
+1995|Mírame sólo una vez|Christianes
+1995|Corazón de sandía|Los Tetas
+1995|Guach Perry|Chancho en Piedra
+1995|Hijos de la tierra|Los Jaivas
+1996|Quién es la que viene allí|Los Tres
+1996|Traje desastre|Los Tres
+1996|Carnaval|Lucybell
+1996|Medianoche|Inti-Illimani
+1997|El juego verdadero|Tiro de Gracia
+1997|Viaje sin rumbo|Tiro de Gracia
+1997|Edén|Chancho en Piedra
+1997|Bolsa de mareo|Los Tres
+1997|Olor a gas|Los Tres
+1997|La torre de Babel|Los Tres
+1997|La funa|Joe Vasconcellos
+1997|Preemergencia|Joe Vasconcellos
+1997|Despiértame|Nicole
+1998|Fotofobia|La Ley
+1998|Freebola|Glup!|glup
+1998|Caballos de histeria|Lucybell
+1998|Sembrando en el mar|Lucybell
+1998|Locura espacial|Chancho en Piedra
+1998|Huele a peligro|Myriam Hernández
+1999|La rosa de los vientos|Makiza
+1999|Limito con el sol|Saiko
+1999|La fábula|Saiko
+2000|Fuera de mí|La Ley
+2000|Eligiendo una reina|Chancho en Piedra
+2000|Antonia|Gondwana
+2000|Milagro|Lucybell
+2001|Mentira|La Ley
+2002|Felicidad|Gondwana
+2002|Miño|Los Bunkers
+2002|Canción de lejos|Los Bunkers
+2002|La exiliada del sur|Los Bunkers
+2002|Hospital|Pettinellis|pettinellis
+2002|Yakuza|Chancho en Piedra
+2003|Ámate y sálvate|La Ley
+2003|Ultraderecha|Los Prisioneros
+2003|San Miguel|Los Prisioneros
+2003|Las cosas que cambié y dejé por ti|Los Bunkers
+2003|No me hables de sufrir|Los Bunkers
+2003|Mi muñeca me habló|31 minutos
+2003|Tangananica tangananá|31 minutos
+2003|Yo nunca vi televisión|31 minutos
+2004|Sin despertar|Kudai
+2004|Ya nada queda|Kudai
+2004|Hoy soñé|Lucybell
+2005|Ven aquí|Los Bunkers
+2005|Llueve sobre la ciudad|Los Bunkers
+2005|Ahora que no estás|Los Bunkers
+2005|El viejo comunista|Manuel García
+2006|Déjame gritar|Kudai
+2006|No es cierto|Los Tres
+2006|Al siguiente nivel|Javiera Mena
+2007|Dulce|Francisca Valenzuela
+2007|No quiero escuchar tu voz|Denise Rosenthal|denise
+2007|Gran Santiago|Teleradio Donoso
+2008|El embrujo|Américo
+2008|Te vas|Américo
+2008|Que levante la mano|Américo
+2008|Traicionera|Américo
+2008|Una nube cuelga sobre mí|Los Bunkers
+2008|Lejos de aquí|Kudai
+2008|Háblame|Beto Cuevas
+2008|Hablar de ti|Manuel García
+2009|1977|Ana Tijoux|tijoux
+2009|Millones|Camila Moreno
+2009|Inteligencia dormida|Pedropiedra
+2010|Tú me haces falta|Los Vásquez
+2010|Miénteme una vez|Los Vásquez
+2010|Hasta la verdad|Javiera Mena
+2010|Sol de invierno|Javiera Mena
+2010|Por la ventana|Gepe
+2010|Alfabeto|Gepe
+2010|Los adolescentes|Dënver
+2011|Shock|Ana Tijoux|tijoux
+2011|Sacar la voz|Ana Tijoux|tijoux
+2011|Buen soldado|Francisca Valenzuela
+2011|Quiero verte más|Francisca Valenzuela
+2011|Cómo puedes vivir contigo mismo|Alex Anwandter
+2011|Ciervos|Astro
+2012|Fruta y té|Gepe
+2012|Bacán tu casa|Gepe
+2012|En la naturaleza|Gepe
+2012|Pacífico|Ases Falsos
+2013|Bailando solo|Los Bunkers
+2014|Otra era|Javiera Mena
+2014|Prenderemos fuego al cielo|Francisca Valenzuela
+2014|Vengo|Ana Tijoux|tijoux
+2014|Somos sur|Ana Tijoux|tijoux
+2015|Tu falta de querer|Mon Laferte
+2015|Si tú me quisieras|Mon Laferte
+2015|Amor completo|Mon Laferte
+2015|Hambre|Gepe
+2016|Siempre es viernes en mi corazón|Alex Anwandter
+2017|Amárrame|Mon Laferte
+2017|Cabeza en alto|Denise Rosenthal|denise
+2018|El beso|Mon Laferte
+2018|Not steady|Paloma Mami
+2018|Querida Rosa|Cami
+2018|Lucha en equilibrio|Denise Rosenthal|denise
+2019|Plata ta tá|Mon Laferte
+2019|No te enamores|Paloma Mami
+2019|Fingías|Paloma Mami
+2019|Cacerolazo|Ana Tijoux|tijoux
+2020|Biutiful|Mon Laferte
+2021|Se me va a quemar el corazón|Mon Laferte
+2021|La mujer|Mon Laferte
+2021|Dímelo má|Marcianeke
+2021|My blood|Polimá Westcoast
+2022|Ultra solo|Polimá Westcoast
+2022|Baby otaku|Polimá Westcoast
+2022|Una noche en Medellín|Cris MJ
+2023|Rey|Los Bunkers
+2023|Tenochtitlán|Mon Laferte
+2024|Gata only|FloyyMenor
+2024|Si no es contigo|Cris MJ
+2024|Apaga el cel|FloyyMenor
+2025|Minnie 2|Kidd Voodoo
+2025|Vamo a bailotear|Cris MJ
+2025|Conmigo se escapa|Cris MJ
+2025|Chica atractiva|FloyyMenor
+2025|Bailame así|Katteyes
+2025|Senda bellakona|Sinaka
+2026|Dubai|Jere Klein
+2026|Alo|Katteyes
+2026|Poder quererme|Kidd Voodoo
+2026|Troka|Jairo Vera
+2026|Marbella|Lucky Brown`;
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem('micro.'+k))??d}catch{return d}};
+const guarda=(k,v)=>{try{v===null?localStorage.removeItem('micro.'+k):localStorage.setItem('micro.'+k,JSON.stringify(v))}catch{}};
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const limpia=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/['’´`]/g,'').replace(/&/g,' y ').replace(/[^a-z0-9]+/g,' ').trim();
+function aviso(t,html){const m=$('msg');m.hidden=!t;if(html)m.innerHTML=t;else m.textContent=t||'';if(t)m.scrollIntoView({block:'nearest'})}
+
+/* ---------- Mazo ---------- */
+const anios=lee('anios',{}),fuera=new Set(lee('fuera',[])),extra=lee('extra',[]),uris=lee('uris',{});
+let canc=new Map();
+function arma(){
+  canc=new Map();
+  const base=MAZO.trim().split('\n').map(l=>{const[y,t,a,k]=l.split('|');return{y:+y,t,a,k}});
+  for(const c of[...base,...extra]){const id=limpia(c.a+' '+c.t);canc.set(id,{...c,id,y:anios[id]||c.y})}
+}
+arma();
+const conf=Object.assign({modo:'ruta',eq:['Equipo 1','Equipo 2'],meta:7,dec:[1970,1980,1990,2000,2010,2020],sal:'web',disp:''},lee('conf',{}));
+const guardaConf=()=>guarda('conf',conf);
+const enMazo=()=>[...canc.values()].filter(c=>!fuera.has(c.id)&&conf.dec.includes(Math.floor(c.y/10)*10));
+
+/* ---------- Sesión de Spotify (PKCE, sin secreto) ---------- */
+const REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
+const PERM='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const cid=()=>CLIENT_ID_FIJO||lee('cid','');
+let tok=lee('tok',null),refr=null;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const azar=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
+async function entrar(){
+  const ver=azar(64),st=azar(16);
+  guarda('pkce',{ver,st});
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid(),response_type:'code',redirect_uri:REDIR,scope:PERM,state:st,code_challenge_method:'S256',code_challenge:ch});
+}
+async function pideTok(p){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cid(),...p})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=Error(j.error_description||j.error||'No se pudo iniciar sesión');e.fatal=r.status===400||r.status===401;throw e}
+  tok={a:j.access_token,r:j.refresh_token||tok?.r,x:Date.now()+(j.expires_in-60)*1000};
+  guarda('tok',tok);return tok.a;
+}
+function acceso(forzar){
+  if(!tok)return Promise.reject(Error('Conecta Spotify de nuevo.'));
+  if(!forzar&&Date.now()<tok.x)return Promise.resolve(tok.a);
+  return refr??=pideTok({grant_type:'refresh_token',refresh_token:tok.r}).catch(e=>{
+    if(e.fatal){tok=null;guarda('tok',null);ver('conf');throw Error('La sesión de Spotify venció. Conéctate de nuevo.')}throw e;
+  }).finally(()=>refr=null);
+}
+async function api(met,ruta,body,int=0){
+  const a=await acceso();
+  const r=await fetch('https://api.spotify.com/v1'+ruta,{method:met,headers:{Authorization:'Bearer '+a,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&int<1){await acceso(true);return api(met,ruta,body,int+1)}
+  if(r.status===429&&int<2){
+    const s=+(r.headers.get('Retry-After')||2);
+    if(s<=8){await espera(s*1000);return api(met,ruta,body,int+1)}
+    throw Error('Spotify pidió una pausa por muchas consultas. Espera un rato e intenta de nuevo.');
+  }
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch{}
+  if(!r.ok){
+    const e=Error(r.status===403?'Spotify rechazó la acción. Revisa que la cuenta sea Premium y que esté agregada en User Management de tu app de Spotify.':'Spotify respondió con un error ('+r.status+').');
+    e.st=r.status;throw e;
+  }
+  return j;
+}
+
+/* ---------- Buscar la canción correcta ---------- */
+const MALAS=/\b(en vivo|vivo|live|remix|rmx|karaoke|instrumental|cover|tributo|acustic[ao]|unplugged|sinfonic[ao]|demo|sped up|slowed|ao vivo|session)\b/;
+function elige(items,c){
+  const t=limpia(c.t),k=limpia(c.k||c.a);let mejor=null,pm=-1;
+  items.forEach((x,i)=>{
+    if(!x?.uri||x.is_playable===false)return;
+    if(!x.artists.some(a=>{const n=limpia(a.name);return c.k?n.includes(k):n===k||n.startsWith(k+' ')||k.startsWith(n+' ')||n.endsWith(' '+k)}))return;
+    const n=limpia(x.name);let p;
+    if(n===t)p=100;else if(n.startsWith(t+' '))p=80;else if(n.includes(t)||(n.length>4&&t.startsWith(n+' '))||(t.split(' ').length>5&&n.startsWith(t.split(' ').slice(0,5).join(' '))))p=60;else return;
+    if(x.artists.some(a=>limpia(a.name)===limpia(c.a)))p+=15;
+    if(MALAS.test(n)&&!MALAS.test(t))p-=45;
+    if(MALAS.test(limpia(x.album?.name||'')))p-=20;
+    p-=i;
+    if(p>pm){pm=p;mejor=x}
+  });
+  return mejor;
+}
+const pend={};
+function busca(c){
+  if(uris[c.id])return Promise.resolve(uris[c.id]);
+  return pend[c.id]??=(async()=>{
+    const q=s=>api('GET','/search?'+new URLSearchParams({q:s,type:'track',limit:10})).then(r=>r?.tracks?.items||[]);
+    const t=c.t.replace(/["¿?!¡]/g,'');
+    const x=elige(await q(`track:${t} artist:${c.a.replace('!','')}`),c)||elige(await q(t+' '+c.a),c);
+    if(!x)return null;
+    const im=x.album?.images||[];
+    uris[c.id]={u:x.uri,img:(im[1]||im[0])?.url||'',l:x.external_urls?.spotify||''};
+    guarda('uris',uris);return uris[c.id];
+  })().finally(()=>delete pend[c.id]);
+}
+
+/* ---------- Reproducir ---------- */
+let player=null,devId='',sdkMal='',sonando=false,cargada='',ocup=false,web=null;
+function iniWeb(){
+  return web??=new Promise((ok,mal)=>{
+    const falla=m=>{sdkMal=m;web=null;player?.disconnect?.();player=null;devId='';mal(Error(m))};
+    const lim=setTimeout(()=>falla('El reproductor web no respondió.'),15000);
+    window.onSpotifyWebPlaybackSDKReady=()=>{
+      player=new Spotify.Player({name:'La Micro',volume:1,enableMediaSession:false,getOAuthToken:cb=>acceso().then(cb,()=>{})});
+      player.addListener('ready',({device_id})=>{clearTimeout(lim);devId=device_id;sdkMal='';ok()});
+      player.addListener('not_ready',()=>{devId=''});
+      player.addListener('initialization_error',()=>{clearTimeout(lim);falla('Este navegador no permite reproducir Spotify en la página.')});
+      player.addListener('authentication_error',()=>{clearTimeout(lim);falla('Spotify no aceptó la sesión. Desconéctate y vuelve a conectar.')});
+      player.addListener('account_error',()=>{clearTimeout(lim);falla('Esta cuenta no tiene un Premium compatible con el reproductor web.')});
+      player.addListener('playback_error',()=>{sonando=false;pintaPlay()});
+      player.addListener('autoplay_failed',()=>{sonando=false;pintaPlay();aviso('El teléfono bloqueó el audio. Toca Reproducir otra vez.')});
+      player.addListener('player_state_changed',s=>{if(conf.sal!=='web')return;sonando=!!s&&!s.paused;if(sonando)aviso('');pintaPlay()});
+      player.connect();
+    };
+    if(window.Spotify)return window.onSpotifyWebPlaybackSDKReady();
+    document.querySelector('script[data-sdk]')?.remove();
+    const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';s.dataset.sdk=1;
+    s.onerror=()=>{clearTimeout(lim);falla('No se pudo cargar el reproductor. Revisa tu conexión o el bloqueador de anuncios.')};
+    document.head.append(s);
+  });
+}
+async function dispositivos(){
+  const d=((await api('GET','/me/player/devices'))?.devices||[]).filter(x=>x.id&&x.id!==devId&&!x.is_restricted);
+  $('disp').innerHTML=d.length?d.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''):'<option value="">No hay dispositivos abiertos</option>';
+  const e=d.find(x=>x.id===conf.disp)||d.find(x=>x.is_active)||d.find(x=>x.type==='Smartphone')||d[0];
+  if(e)$('disp').value=e.id;
+  return e?.id||'';
+}
+async function destino(){
+  if(conf.sal==='web'){if(!devId)await iniWeb();return devId}
+  const id=await dispositivos();
+  if(!id){const e=Error('sin');e.sin=true;throw e}
+  return id;
+}
+async function lanza(uri){
+  for(let i=0;;i++){
+    const id=await destino();
+    try{return await api('PUT','/me/player/play?device_id='+encodeURIComponent(id),{uris:[uri],position_ms:0})}
+    catch(e){if(i>=2||![404,500,502,503].includes(e.st))throw e;await espera(900)}
+  }
+}
+function falloPlay(e){
+  if(e.sin||e.st===404)return aviso('No encuentro un Spotify abierto. <a href="https://open.spotify.com/" target="_blank" rel="noopener">Abre Spotify</a>, dale play a cualquier canción y vuelve aquí.',true);
+  if(conf.sal==='web'&&sdkMal)return aviso(sdkMal+' Puedes cambiar a la app de Spotify en Ajustes.');
+  aviso(e instanceof TypeError?'No hay conexión con Spotify. Revisa tu internet.':e.message);
+}
+async function tocar(reinicia){
+  if(ocup||!G?.cur)return;
+  if(conf.sal==='web')player?.activateElement?.();   // debe ocurrir dentro del toque
+  aviso('');ocup=true;pintaPlay();
+  try{
+    if(cargada===G.cur&&!reinicia){
+      if(conf.sal==='web'&&player){sonando?await player.pause():await player.resume()}
+      else{const id=await destino();await api('PUT','/me/player/'+(sonando?'pause':'play')+'?device_id='+encodeURIComponent(id));sonando=!sonando}
+      return;
+    }
+    let x=null;
+    for(let i=0;i<8;i++){
+      x=await busca(canc.get(G.cur));
+      if(x)break;
+      if(G.vista)throw Error('Esta canción no está disponible en tu Spotify.');
+      if(!saca())throw Error('No quedan canciones disponibles en estas décadas.');
+    }
+    if(!x)throw Error('Spotify no está encontrando las canciones. Intenta de nuevo.');
+    const cual=G.cur;
+    await lanza(x.u);
+    if(G?.cur!==cual){pausa();return}
+    cargada=cual;
+    if(conf.sal==='web'){
+      await espera(1300);
+      const s=await player?.getCurrentState?.();
+      sonando=!!s&&!s.paused;
+      if(!sonando)aviso('Si no suena, toca Reproducir otra vez.');
+    }else sonando=true;
+    adelanta();
+  }catch(e){falloPlay(e)}
+  finally{ocup=false;pintaPlay()}
+}
+async function pausa(){
+  const s=sonando;sonando=false;cargada='';pintaPlay();
+  if(!s)return;
+  try{conf.sal==='web'?await player?.pause():await api('PUT','/me/player/pause')}catch{}
+}
+function pintaPlay(){
+  $('bPlay').textContent=ocup?'Cargando…':sonando?'Pausar':'Reproducir';
+  $('bPlay').disabled=ocup;$('bRei').disabled=ocup||!G||cargada!==G.cur;
+  $('bus').classList.toggle('on',sonando);
+}
+
+/* ---------- Partida ---------- */
+let G=lee('G',null);
+if(G&&(!canc.has(G.cur)||G.eq.some(e=>e.c.some(i=>!canc.has(i)))))G=null;
+const graba=()=>guarda('G',G);
+function roba(){
+  const enRuta=new Set(G.eq.flatMap(e=>e.c));
+  let l=enMazo().filter(c=>!G.us.includes(c.id)&&!enRuta.has(c.id));
+  if(!l.length){G.us=[];l=enMazo().filter(c=>!enRuta.has(c.id)&&c.id!==G.cur)}
+  if(!l.length)return'';
+  /* primero una década al azar, para que ninguna época domine */
+  const ds=[...new Set(l.map(c=>Math.floor(c.y/10)))],d=ds[Math.floor(Math.random()*ds.length)];
+  l=l.filter(c=>Math.floor(c.y/10)===d);
+  const id=l[Math.floor(Math.random()*l.length)].id;G.us.push(id);return id;
+}
+function saca(){
+  const id=G.sig&&G.sig!==G.cur&&canc.has(G.sig)?G.sig:roba();G.sig='';
+  if(!id)return false;
+  Object.assign(G,{cur:id,vista:false,sl:null,rob:null,res:null,bono:false});graba();pinta();return true;
+}
+/* busca la siguiente canción mientras suena esta */
+function adelanta(){if(G&&!G.sig){G.sig=roba();graba()}if(G?.sig&&canc.has(G.sig))busca(canc.get(G.sig)).then(x=>{if(!x&&G)G.sig=''},()=>{})}
+function empezar(){
+  const min=conf.modo==='ruta'?conf.eq.length*2+5:1;
+  if(enMazo().length<min)return aviso('Elige más décadas para tener suficientes canciones.');
+  aviso('');pausa();
+  G={modo:conf.modo,meta:conf.meta,eq:conf.modo==='ruta'?conf.eq.map((n,i)=>({n:n.trim()||'Equipo '+(i+1),c:[],f:2})):[],tu:0,us:[],cur:'',sig:'',fin:null};
+  for(const e of G.eq)e.c.push(roba());
+  saca();ver('jue');
+}
+const cabe=(c,s,y)=>(s===0||canc.get(c[s-1]).y<=y)&&(s===c.length||y<=canc.get(c[s]).y);
+const mete=(e,id)=>{const y=canc.get(id).y;let i=e.c.findIndex(k=>canc.get(k).y>y);e.c.splice(i<0?e.c.length:i,0,id)};
+function muestra(){
+  if(G.modo==='ruta'){
+    const e=G.eq[G.tu],y=canc.get(G.cur).y;
+    if(cabe(e.c,G.sl,y)){G.res='ok';if(G.rob)G.eq[G.rob.e].f--;mete(e,G.cur)}
+    else if(G.rob&&G.rob.sl!==null&&cabe(e.c,G.rob.sl,y)){G.res='rob';G.eq[G.rob.e].f--;mete(G.eq[G.rob.e],G.cur)}
+    else{G.res='no';if(G.rob)G.eq[G.rob.e].f--}
+    const g=G.eq.findIndex(x=>x.c.length>=G.meta);if(g>=0)G.fin=g;
+  }
+  G.vista=true;graba();pinta();$('info').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function siguiente(){pausa();aviso('');if(G.modo==='ruta')G.tu=(G.tu+1)%G.eq.length;if(!saca())aviso('Se acabaron las canciones de estas décadas.');window.scrollTo({top:0,behavior:'smooth'})}
+
+function pinta(){
+  if(!G)return;
+  const c=canc.get(G.cur),v=G.vista,ruta=G.modo==='ruta',e=G.eq[G.tu];
+  $('letr').textContent=v?c.y:'¿QUÉ AÑO?';
+  $('marc').hidden=!ruta;
+  $('marc').innerHTML=G.eq.map((x,i)=>`<div class="${i===G.tu?'act':''}"><b>${esc(x.n)}</b>${x.c.length} de ${G.meta} · ${x.f} ${x.f===1?'ficha':'fichas'}</div>`).join('');
+  /* Los datos de la canción solo entran a la página después de tocar Mostrar info */
+  $('info').hidden=!v;
+  if(v){
+    const x=uris[c.id]||{};
+    const r=G.fin!==null&&ruta?`<p class="ver ok">¡Ganó ${esc(G.eq[G.fin].n)}! Completó su recorrido.</p>`:'';
+    const m={ok:`<p class="ver ok">¡Correcto! ${esc(e?.n||'')} suma la canción.</p>`,no:'<p class="ver">No era ahí. Nadie se la lleva.</p>',rob:`<p class="ver ok">¡Robada! Se la lleva ${esc(G.eq[G.rob?.e]?.n||'')}.</p>`}[G.res]||'';
+    $('info').innerHTML=r+m+`<div class="info">${x.img?`<img src="${esc(x.img)}" alt="Carátula del disco">`:'<span></span>'}<div><span class="num">${c.y}</span><b>${esc(c.t)}</b>${esc(c.a)}</div></div>${x.l?`<a class="btn" href="${esc(x.l)}" target="_blank" rel="noopener">Abrir en Spotify</a>`:''}
+    <details><summary>Corregir o quitar esta canción</summary><div style="display:grid;gap:10px"><label for="cy">Año correcto</label><input type="number" id="cy" inputmode="numeric" min="1950" max="2030" value="${c.y}"><button data-a="anio">Guardar año</button><button data-a="fuera">No volver a usarla</button></div></details>`;
+  }else $('info').textContent='';
+  let a='';
+  if(!v){
+    a+=`<button class="pri big" data-a="ver" ${ruta&&G.sl===null?'disabled':''}>Mostrar info</button>`;
+    if(ruta){
+      a+=G.sl===null?`<p>${esc(e.n)}: elige en tu recorrido dónde va la canción. Después podrán ver la info.</p>`:'';
+      if(G.sl!==null){
+        const o=G.eq.map((x,i)=>({x,i})).filter(q=>q.i!==G.tu&&q.x.f>0);
+        if(!G.rob&&o.length)a+=`<div class="row">${o.map(q=>`<button data-a="rob" data-i="${q.i}">${esc(q.x.n)} intenta robar (1 ficha)</button>`).join('')}</div>`;
+        if(G.rob)a+=`<p><b>${esc(G.eq[G.rob.e].n)}</b>: ${G.rob.sl===null?'elige otro lugar del recorrido.':'robo ubicado.'}</p><button data-a="norob">Cancelar robo</button>`;
+      }
+      if(!G.rob)a+=`<button data-a="salta" ${e.f<1?'disabled':''}>Cambiar canción (1 ficha)</button>`;
+    }else a+='<button data-a="otra">Saltar canción</button>';
+  }else if(ruta&&G.fin!==null)a+='<button class="pri big" data-a="nueva">Jugar de nuevo</button>';
+  else{
+    if(ruta&&!G.bono)a+=`<button data-a="bono">${esc(e.n)} dijo título y artista (+1 ficha)</button>`;
+    a+='<button class="pri big" data-a="sig">Siguiente canción</button>';
+  }
+  $('acc').innerHTML=a;
+  if(ruta){
+    const slot=i=>{
+      if(v)return'';
+      if(G.sl===i)return`<div class="btn sl yo">Aquí la pone ${esc(e.n)}</div>`;
+      if(G.rob?.sl===i)return`<div class="btn sl rob">Aquí la pone ${esc(G.eq[G.rob.e].n)}</div>`;
+      const y=j=>canc.get(e.c[j]).y,n=e.c.length;
+      return`<button class="sl" data-s="${i}">${i===0?'Antes de '+y(0):i===n?'Después de '+y(n-1):y(i-1)===y(i)?'En '+y(i):'Entre '+y(i-1)+' y '+y(i)}</button>`;
+    };
+    $('ruta').innerHTML=`<div class="box"><h2>Recorrido de ${esc(e.n)}</h2><div class="ruta">${slot(0)}${e.c.map((id,i)=>{const k=canc.get(id);return`<div class="par"><span class="num">${k.y}</span><small><b>${esc(k.t)}</b><br>${esc(k.a)}</small></div>${slot(i+1)}`}).join('')}</div></div>`;
+  }else $('ruta').innerHTML='';
+  pintaPlay();
+}
+$('vJue').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b||!G)return;
+  if(b.dataset.s){const s=+b.dataset.s;if(G.rob)G.rob.sl=s;else G.sl=s;graba();return pinta()}
+  const id=G.cur;
+  switch(b.dataset.a){
+    case'ver':return ocup||muestra();
+    case'rob':G.rob={e:+b.dataset.i,sl:null};break;
+    case'norob':G.rob=null;break;
+    case'salta':if(ocup)return;G.eq[G.tu].f--;pausa();saca();break;
+    case'otra':if(ocup)return;pausa();saca();break;
+    case'bono':G.eq[G.tu].f=Math.min(5,G.eq[G.tu].f+1);G.bono=true;break;
+    case'sig':return ocup||siguiente();
+    case'nueva':pausa();G=null;graba();return ver('ini');
+    case'anio':{const y=+$('cy').value;if(!(y>=1950&&y<=2030))return;anios[id]=y;guarda('anios',anios);arma();
+      for(const e of G.eq)e.c.sort((p,q)=>canc.get(p).y-canc.get(q).y);break}
+    case'fuera':fuera.add(id);guarda('fuera',[...fuera]);b.textContent='Lista, no volverá a salir';b.disabled=true;return;
+    default:return;
+  }
+  graba();pinta();
+});
+$('bPlay').onclick=()=>tocar(false);$('bRei').onclick=()=>tocar(true);
+
+/* ---------- Pantallas ---------- */
+function ver(q){
+  $('vConf').hidden=q!=='conf';$('vIni').hidden=q!=='ini';$('vJue').hidden=q!=='jue';
+  $('bAj').hidden=q==='conf';$('bSalir').hidden=q!=='jue';
+  if(q==='conf'){$('ruri').textContent=REDIR;$('cid').value=cid()}
+  if(q==='ini')pintaIni();
+  if(q==='jue')pinta();
+  if(q!=='conf'&&conf.sal==='web')iniWeb().catch(()=>aviso(sdkMal+' Puedes cambiar a la app de Spotify en Ajustes.'));
+  window.scrollTo(0,0);
+}
+const chip=(t,n,v,txt,on)=>`<label><input type="${t}" name="${n}" value="${v}" ${on?'checked':''}><span>${txt}</span></label>`;
+function pintaIni(){
+  $('cMod').innerHTML=chip('radio','mod','ruta','Con recorrido',conf.modo==='ruta')+chip('radio','mod','libre','Solo adivinar',conf.modo==='libre');
+  $('cMet').innerHTML=[5,7,10].map(n=>chip('radio','met',n,n,conf.meta===n)).join('');
+  $('cDec').innerHTML=[1970,1980,1990,2000,2010,2020].map(d=>chip('checkbox','dec',d,d>=2000?d:'Los '+(d-1900),conf.dec.includes(d))).join('');
+  $('eqs').innerHTML=conf.eq.map((n,i)=>`<input type="text" maxlength="18" data-e="${i}" aria-label="Nombre del equipo ${i+1}" value="${esc(n)}">`).join('');
+  $('soloRuta').hidden=conf.modo!=='ruta';$('bMas').disabled=conf.eq.length>5;$('bMen').disabled=conf.eq.length<2;
+  $('cuenta').textContent=enMazo().length+' canciones en el mazo.';
+  $('bCont').hidden=!G;
+}
+$('vIni').addEventListener('input',e=>{if(e.target.dataset.e){conf.eq[+e.target.dataset.e]=e.target.value;guardaConf()}});
+$('vIni').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.e)return;
+  if(t.name==='mod')conf.modo=t.value;
+  if(t.name==='met')conf.meta=+t.value;
+  if(t.name==='dec')conf.dec=[...document.querySelectorAll('[name=dec]:checked')].map(x=>+x.value);
+  guardaConf();$('soloRuta').hidden=conf.modo!=='ruta';$('cuenta').textContent=enMazo().length+' canciones en el mazo.';
+});
+$('bMas').onclick=()=>{conf.eq.push('Equipo '+(conf.eq.length+1));guardaConf();pintaIni()};
+$('bMen').onclick=()=>{conf.eq.pop();guardaConf();pintaIni()};
+$('bEmp').onclick=()=>{player?.activateElement?.();empezar()};
+$('bCont').onclick=()=>{player?.activateElement?.();ver('jue')};
+$('bCop').onclick=async()=>{try{await navigator.clipboard.writeText(REDIR);$('bCop').textContent='Copiada'}catch{$('bCop').textContent='Mantén presionada la dirección para copiarla'}};
+$('bCon').onclick=()=>{
+  const v=$('cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(v))return aviso('El Client ID tiene 32 letras y números. Revisa que lo copiaste completo.');
+  if(!window.isSecureContext||location.protocol==='file:')return aviso('Abre el juego desde su dirección web (https), no como archivo.');
+  guarda('cid',v);entrar();
+};
+
+/* ---------- Ajustes ---------- */
+const pintaAj=()=>{$('sal').value=conf.sal;$('dispBox').hidden=conf.sal!=='app'};
+$('bAj').onclick=()=>{pintaAj();$('addM').textContent='';$('dAj').showModal();if(conf.sal==='app')dispositivos().catch(falloPlay)};
+$('bCer').onclick=()=>$('dAj').close();
+$('sal').onchange=async()=>{await pausa();conf.sal=$('sal').value;guardaConf();pintaAj();aviso('');conf.sal==='web'?iniWeb().catch(falloPlay):dispositivos().catch(falloPlay)};
+$('disp').onchange=()=>{conf.disp=$('disp').value;guardaConf()};
+$('bDisp').onclick=()=>dispositivos().catch(falloPlay);
+$('bAdd').onclick=()=>{
+  const t=$('nT').value.replace(/\|/g,' ').trim(),a=$('nA').value.replace(/\|/g,' ').trim(),y=+$('nY').value;
+  if(!t||!a||!(y>=1950&&y<=2030))return $('addM').textContent='Completa título, artista y un año válido.';
+  extra.push({y,t,a});guarda('extra',extra);fuera.delete(limpia(a+' '+t));guarda('fuera',[...fuera]);arma();
+  $('nT').value=$('nA').value=$('nY').value='';$('addM').textContent='Canción agregada.';if(!$('vIni').hidden)pintaIni();
+};
+$('bSalir').onclick=()=>{pausa();G=null;graba();$('dAj').close();aviso('');ver('ini')};
+$('bOut').onclick=()=>{pausa();player?.disconnect();player=null;web=null;devId='';tok=null;guarda('tok',null);$('dAj').close();ver('conf')};
+
+$('eqz').innerHTML=Array.from({length:14},(_,i)=>`<rect class="eq" x="${70+i*16+(i>6?3:0)}" y="${84+(i*7)%22}" width="9" height="${52-(i*7)%22}" rx="2"/>`).join('');
+
+/* ---------- Inicio ---------- */
+(async()=>{
+  const p=new URLSearchParams(location.search),code=p.get('code'),err=p.get('error');
+  if(code||err){
+    const k=lee('pkce',null);guarda('pkce',null);history.replaceState(null,'',REDIR);
+    if(err)aviso('No se autorizó la conexión con Spotify.');
+    else if(!k||k.st!==p.get('state'))aviso('El inicio de sesión no coincide. Toca Conectar otra vez.');
+    else try{await pideTok({grant_type:'authorization_code',code,redirect_uri:REDIR,code_verifier:k.ver})}
+    catch(e){aviso('No se pudo conectar: '+e.message)}
+  }
+  ver(!tok?'conf':'ini');
+})();
+}
+</script>
+</body>
+</html>
