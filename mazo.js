@@ -50,19 +50,56 @@ window.MAZO_EXTRA = `
 1968|Cura de mi pueblo|Los Huasos Quincheros|quincheros|Del disco de 1968
 #blo
 2018|La nave del olvido|Macha y el Bloque Depresivo|bloque depresivo
-2018|Pequeña serenata diurna|Macha y el Bloque Depresivo|bloque depresivo
 2018|Continentales|Macha y el Bloque Depresivo|bloque depresivo
-2018|El gran tirano|Macha y el Bloque Depresivo|bloque depresivo
-2018|Solo tú|Macha y el Bloque Depresivo|bloque depresivo
 2018|La carretera|Macha y el Bloque Depresivo|bloque depresivo
-2018|Cada domingo a las doce|Macha y el Bloque Depresivo|bloque depresivo
-2018|Vergüenza ajena|Macha y el Bloque Depresivo|bloque depresivo
 2020|Procuro olvidarte|Macha y el Bloque Depresivo|bloque depresivo
 2021|El triste|Macha y el Bloque Depresivo|bloque depresivo
-2024|Amiga|Macha y el Bloque Depresivo|bloque depresivo
-2025|Turista|Macha y el Bloque Depresivo|bloque depresivo
-2025|Perros y gatos|Macha y el Bloque Depresivo|bloque depresivo
 2026|Volver a comenzar|Macha y el Bloque Depresivo|bloque depresivo|Con Kidd Voodoo
+#cum
+1964|Los domingos|Sonora Palacios|sonora palacios
+1978|El galeón español|Sonora Palacios|sonora palacios
+1972|Que te mate el tren|Giolito y su Combo|giolito
+1972|Me voy pa' Macondo|Giolito y su Combo|giolito
+1972|Ese muerto no lo cargo yo|Giolito y su Combo|giolito
+1976|De Coquimbo soy|Los Vikings 5|viking
+1981|Boquita de caramelo|Los Vikings 5|viking|Conocida como "Tus besos son"
+1982|Daniela|La Sonora de Tommy Rey|tommy rey
+1988|Pipiripau|La Sonora de Tommy Rey|tommy rey
+1990|La parabólica|La Sonora de Tommy Rey|tommy rey
+1992|Un año más|La Sonora de Tommy Rey|tommy rey|Año de esta versión; la primera cumbia es de Los Vikings 5, en 1977
+1998|Se murió Tite|La Sonora de Tommy Rey|tommy rey
+2012|Loco por tu amor|La Sonora de Tommy Rey|tommy rey|Año aproximado
+1997|La temporera|Hechizo
+2006|Que nadie se entere|La Noche
+2006|Es el amor|La Noche
+2001|Y si no fuera|Chico Trujillo
+2006|Medallita|Chico Trujillo
+2006|La escoba|Chico Trujillo
+2006|Conductor|Chico Trujillo
+2008|Loca|Chico Trujillo
+2008|Lanzaplatos|Chico Trujillo
+2019|Que me coma el tigre|Chico Trujillo
+2007|Callejero|Juana Fe|juana
+2007|Chinchin|Juana Fe|juana
+2010|La makinita|Juana Fe|juana
+2010|La bala|Juana Fe|juana
+2009|Clandestino|Villa Cariño
+2009|No puedo olvidarla|Villa Cariño
+2010|Para dormir contigo otra vez|Villa Cariño
+2012|Serenata cruel|Villa Cariño
+2011|Sákate 1|Santaferia|santa
+2011|Don Satán|Santaferia|santa
+2018|Algún día volverás|Santaferia|santa
+2019|Mariajuana|Santaferia|santa|Con Los Vásquez
+2013|Te vuelvo a ver|La Combo Tortuga|combo tortuga
+2013|La tortuga vacilona|La Combo Tortuga|combo tortuga
+2013|Jefe|La Combo Tortuga|combo tortuga
+2014|Soy feo pero rico|La Combo Tortuga|combo tortuga
+2014|Tu recuerdo|La Combo Tortuga|combo tortuga
+2022|Me sobrabas tú|La Combo Tortuga|combo tortuga
+2023|Inestable|La Combo Tortuga|combo tortuga
+2024|Te vas|La Combo Tortuga|combo tortuga|Con Alanys Lagos
+2026|Morrita|La Combo Tortuga|combo tortuga
 #inf
 2003|Mi muñeca me habló|31 minutos
 2003|Tangananica tangananá|31 minutos
