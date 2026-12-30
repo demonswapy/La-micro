@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6b700">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>La Micro en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--am:#f6b700;--ink:#17150f;--ro:#c9261d;--ve:#0c6b4f;--pa:#fffdf5}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--am);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px}
+h1,h2,.num{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:30px}h2{font-size:20px;overflow-wrap:anywhere}p{margin:0}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#est{font-size:15px;font-weight:700;text-align:right}
+.box{background:var(--pa);border-radius:16px;padding:14px;display:grid;gap:10px}
+.act{outline:4px solid var(--ink)}
+.cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.cab span{white-space:nowrap;font-weight:500;font-size:15px}
+.tira{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.par{flex:0 0 126px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 10px}
+.par .num{display:block;font-size:26px;margin-bottom:4px}
+.par b,.par small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:14px;line-height:1.25}
+.par b{-webkit-line-clamp:3}
+.pon{background:var(--ink);color:#fff}.pon.rob{background:var(--ro)}.nue{background:var(--ve);color:#fff}
+.sello{background:var(--ro);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;font-size:19px}.nov{background:#1d5568}
+.ver{font-weight:700;padding:10px 14px;border-radius:10px;color:#fff;background:var(--ro)}.ok{background:var(--ve)}
+.info{display:flex;gap:14px;align-items:center}.info img{width:96px;height:96px;border-radius:6px;background:#eee}
+.info .num{font-size:42px;display:block}.info b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.tur{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header><h1>La Micro</h1><span id="est" role="status">Conectando…</span></header>
+<div id="arr" style="display:grid;gap:14px" aria-live="polite"></div>
+<div id="eqs" style="display:grid;gap:14px"></div>
+</main>
+<script src="vivo.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FB=window.VIVO||{},id=location.hash.slice(1);
+let nodo=null,es=null,visto=0,reloj=0,previo='';
+const mensaje=t=>{$('arr').innerHTML=`<div class="box"><p>${t}</p></div>`;$('eqs').innerHTML='';previo=''};
+
+function pinta(){
+  if(!nodo||!nodo.s)return mensaje('Esta partida ya no se está compartiendo. Pide un link nuevo.');
+  let g;try{g=JSON.parse(nodo.s)}catch{return}
+  if(nodo.s===previo)return;previo=nodo.s;
+  if(g.espera)return mensaje('Esperando que empiece la próxima partida. Deja esta página abierta: aparecerá sola.');
+  const eq=g.eq||[],rob=g.rob||[],e=eq[g.tu],nom=i=>esc(eq[i]?.n),k=g.can;
+  let h=(g.nc?'<p class="sello">NO ES CHILENA</p>':'')+(g.nov?'<p class="sello nov">ES DE NOVELA: vale el año de la novela</p>':'');
+  if(!g.vista){
+    const r=rob.map(x=>nom(x.e));
+    h+=`<div class="box"><p class="tur">${e?`Turno de ${esc(e.n)}`:'¿Qué año?'}</p>${e?`<p>${g.sl===null?'Está decidiendo dónde va la canción.':'Ya ubicó la canción.'}${r.length?` ${r.join(' y ')} intenta${r.length>1?'n':''} robar.`:''}</p>`:'<p>Escuchen la canción y adivinen.</p>'}</div>`;
+  }else if(k){
+    if(g.fin!==null&&eq[g.fin])h+=`<p class="ver ok">¡Ganó ${nom(g.fin)}! Completó su recorrido.</p>`;
+    h+=({ok:`<p class="ver ok">¡Correcto! ${nom(g.tu)} suma la canción.</p>`,no:'<p class="ver">No era ahí. Nadie se la lleva.</p>',rob:`<p class="ver ok">¡Robada! Se la lleva ${nom(g.gan)}.</p>`})[g.res]||'';
+    h+=`<div class="box info">${/^https:\/\//.test(k.img)?`<img src="${esc(k.img)}" alt="Carátula del disco">`:''}<div><span class="num">${esc(k.y)}</span><b>${esc(k.t)}</b>${esc(k.a)}${k.n?`<br><small>${esc(k.n)}</small>`:''}</div></div>`;
+  }
+  $('arr').innerHTML=h;
+  const dueño=g.vista?({ok:g.tu,rob:g.gan})[g.res]:-1;
+  /* primero el equipo de turno, después el resto en orden */
+  const orden=eq.map((_,i)=>(g.tu+i)%eq.length),x=Object.fromEntries([...document.querySelectorAll('.tira')].map(t=>[t.dataset.i,t.scrollLeft]));
+  $('eqs').innerHTML=orden.map(i=>{
+    const q=eq[i],turno=i===g.tu&&!g.vista;
+    const pon=s=>{if(!turno)return'';if(g.sl===s)return`<div class="par pon"><span class="num">?</span><small>La pone ${esc(q.n)}</small></div>`;
+      const r=rob.find(r=>r.sl===s);return r?`<div class="par pon rob"><span class="num">?</span><small>Roba ${nom(r.e)}</small></div>`:''};
+    let ya=false;
+    const car=q.c.map((c,j)=>{const n=i===dueño&&!ya&&c[0]===k.y&&c[1]===k.t&&(ya=true);return`<div class="par${n?' nue':''}"><span class="num">${esc(c[0])}</span><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>${pon(j+1)}`}).join('');
+    return`<section class="box${i===g.tu?' act':''}"><div class="cab"><h2>${esc(q.n)}</h2><span>${q.c.length} de ${esc(g.meta)} · ${esc(q.f)} ${q.f===1?'ficha':'fichas'}</span></div><div class="tira" data-i="${i}" tabindex="0" aria-label="Recorrido de ${esc(q.n)}">${pon(0)}${car}</div></section>`;
+  }).join('');
+  for(const t of document.querySelectorAll('.tira')){
+    t.scrollLeft=x[t.dataset.i]||0;
+    const m=[...t.querySelectorAll('.pon,.nue')].at(-1);
+    if(m)t.scrollLeft=m.offsetLeft-t.offsetLeft-(t.clientWidth-m.offsetWidth)/2;
+  }
+}
+
+function abre(){
+  clearTimeout(reloj);es?.close();visto=Date.now();
+  es=new EventSource(`${FB.db}/partidas/${id}.json`);
+  const llega=v=>{
+    visto=Date.now();$('est').textContent='En vivo';
+    let m;try{m=JSON.parse(v.data)}catch{return}
+    if(m.path==='/')nodo=v.type==='patch'?{...nodo,...m.data}:m.data;else nodo={...nodo,[m.path.slice(1)]:m.data};
+    pinta();
+  };
+  es.addEventListener('put',llega);es.addEventListener('patch',llega);
+  es.addEventListener('keep-alive',()=>{visto=Date.now();$('est').textContent='En vivo'});
+  es.onerror=()=>{$('est').textContent='Reconectando…';if(es.readyState===2){clearTimeout(reloj);reloj=setTimeout(abre,4000)}};
+}
+/* al volver a la página, o si pasa más de un minuto sin señales, se reconecta sola */
+const revisa=()=>{if(document.visibilityState==='visible'&&Date.now()-visto>65000){$('est').textContent='Reconectando…';abre()}};
+let luz=null;const despierta=async()=>{try{if(document.visibilityState==='visible')luz=await navigator.wakeLock?.request('screen')}catch{}};
+if(!FB.db||!/^[A-Za-z0-9]{24}$/.test(id)){$('est').textContent='';mensaje('Este link está incompleto. Pide que te lo envíen de nuevo.')}
+else{abre();setInterval(revisa,10000);despierta();document.addEventListener('visibilitychange',()=>{revisa();despierta()})}
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>
