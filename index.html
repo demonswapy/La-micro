@@ -70,6 +70,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 hr{width:100%;border:0;border-top:2px solid #e8dfc2;margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.on .eq{transform:scaleY(.7)}}
 .sello{display:grid;gap:8px}.sello p{background:var(--ro);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;font-size:19px}.sello .nov{background:#1d5568}
+#vQr{background:#fff;padding:10px;border-radius:12px;width:min(240px,70vw);margin:auto}#vQr svg{display:block;width:100%;height:auto}#vLink{overflow-wrap:anywhere;font-size:15px}
 </style>
 </head>
 <body>
@@ -130,8 +131,19 @@ hr{width:100%;border:0;border-top:2px solid #e8dfc2;margin:0}
 <div id="info" class="box" hidden aria-live="polite"></div>
 <div id="acc" style="display:grid;gap:10px"></div>
 <div id="ruta"></div>
+<button id="bViv" hidden>Compartir partida en vivo</button>
 </section>
 </main>
+
+<dialog id="dViv"><div>
+<h2>Partida en vivo</h2>
+<p>Quien abra este link ve los recorridos en tiempo real. No puede cambiar nada ni ve la canción antes que ustedes.</p>
+<div id="vQr" hidden></div>
+<p id="vLink"></p>
+<p id="vEst" role="status"></p>
+<div class="row"><button class="pri" id="bVEnv">Enviar link</button><button id="bVFin">Dejar de compartir</button></div>
+<button id="bVCer">Volver al juego</button>
+</div></dialog>
 
 <dialog id="dAj"><div>
 <h2>Ajustes</h2>
@@ -149,6 +161,7 @@ hr{width:100%;border:0;border-top:2px solid #e8dfc2;margin:0}
 <button class="pri" id="bCer">Listo</button>
 </div></dialog>
 
+<script src="vivo.js"></script>
 <script src="mazo.js"></script>
 <script>
 {
@@ -653,7 +666,7 @@ function pinta(){
     };
     $('ruta').innerHTML=`<div class="box"><h2>Recorrido de ${esc(e.n)}</h2><div class="ruta">${slot(0)}${e.c.map((id,i)=>{const k=canc.get(id);return`<div class="par"><span class="num">${k.y}</span><small><b>${esc(k.t)}</b><br>${esc(k.a)}</small></div>${slot(i+1)}`}).join('')}</div></div>`;
   }else $('ruta').innerHTML='';
-  pintaPlay();
+  pintaPlay();emite();
 }
 $('vJue').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!G)return;
@@ -667,7 +680,7 @@ $('vJue').addEventListener('click',ev=>{
     case'otra':if(ocup)return;saca();break;
     case'bono':G.eq[G.tu].f=Math.min(5,G.eq[G.tu].f+1);G.bono=true;break;
     case'sig':return ocup||siguiente();
-    case'nueva':pausa();G=null;graba();return ver('ini');
+    case'nueva':pausa();G=null;graba();emite();return ver('ini');
     case'anio':{const y=+$('cy').value;if(!(y>=1950&&y<=2030))return;anios[id]=y;guarda('anios',anios);arma();
       for(const e of G.eq)e.c.sort((p,q)=>canc.get(p).y-canc.get(q).y);break}
     case'fuera':fuera.add(id);guarda('fuera',[...fuera]);b.textContent='Lista, no volverá a salir';b.disabled=true;return;
@@ -676,6 +689,60 @@ $('vJue').addEventListener('click',ev=>{
   graba();pinta();
 });
 $('bPlay').onclick=()=>tocar(false);$('bRei').onclick=()=>sonando&&cargada!==G?.cur?pausa():tocar(true);
+
+/* ---------- En vivo ---------- */
+const FB=window.VIVO||{},puedeVivo=!!FB.db;
+let vivo=puedeVivo?lee('vivo',null):null,vEnv='',vOcup=false,vFalla=0,vReloj=0;
+const vUrl=()=>new URL('ver.html#'+vivo.id,location.href.split(/[?#]/)[0]).href;
+const vEstado=t=>{$('vEst').textContent=t;$('bViv').textContent=vivo?(vFalla?'En vivo: sin conexión, reintentando':'En vivo: ver link'):'Compartir partida en vivo'};
+/* Lo que ven los demás. La canción en juego solo se incluye después de Mostrar info. */
+function paraVer(){
+  if(!G)return{espera:1};
+  const c=canc.get(G.cur),d=id=>{const k=canc.get(id);return[k.y,k.t,k.a]},o={modo:G.modo,meta:G.meta,tu:G.tu,sl:G.sl,rob:G.rob,vista:G.vista,
+    eq:G.eq.map(e=>({n:e.n,f:e.f,c:e.c.map(d)}))};
+  if(G.vista||conf.avi){o.nc=noChilena(c);o.nov=esNovela(c)}
+  if(G.vista){o.res=G.res;o.gan=G.gan;o.fin=G.fin;o.can={y:c.y,t:c.t,a:c.a,n:c.n||'',img:uris[c.id]?.img||''}}
+  return o;
+}
+const vAzar=n=>{const az='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(n))].map(x=>az[x%az.length]).join('')};
+/* la clave k queda solo en este teléfono; sin ella nadie puede cambiar la partida */
+async function vManda(s){
+  const t={'.sv':'timestamp'},r=await fetch(FB.db+'/.json?print=silent',{method:'PATCH',body:JSON.stringify({['partidas/'+vivo.id]:s===null?null:{s,t},['claves/'+vivo.id]:vivo.k,['pruebas/'+vivo.id+'/'+vivo.k]:t})});
+  if(!r.ok)throw Error('Error '+r.status);
+}
+/* envía siempre el último estado; si falla, reintenta sin frenar el juego */
+async function emite(){
+  if(!vivo||vOcup)return;
+  vOcup=true;clearTimeout(vReloj);
+  try{
+    for(let s;vivo&&(s=JSON.stringify(paraVer()))!==vEnv;){await vManda(s);vEnv=s}
+    vFalla=0;if(vivo)vEstado('Conectado: los cambios se ven al instante.');
+  }catch{vFalla++;vEstado('Sin conexión con los demás. Reintentando; el juego sigue igual.');vReloj=setTimeout(emite,Math.min(30000,1500*2**vFalla))}
+  finally{vOcup=false}
+}
+addEventListener('online',()=>emite());
+function vPinta(){
+  $('vLink').textContent=vUrl();$('bVEnv').textContent=navigator.share?'Enviar link':'Copiar link';
+  const listo=()=>{const q=qrcode(0,'M');q.addData(vUrl());q.make();$('vQr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});$('vQr').hidden=false};
+  if(window.qrcode)return listo();
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';s.crossOrigin='anonymous';s.onload=()=>vivo&&listo();document.head.append(s);
+}
+$('bViv').hidden=!puedeVivo;if(puedeVivo)vEstado('');
+$('bViv').onclick=()=>{
+  if(!vivo){vivo={id:vAzar(24),k:vAzar(32)};guarda('vivo',vivo);vEnv=''}
+  vEstado(vEnv?'Conectado: los cambios se ven al instante.':'Conectando…');vPinta();$('dViv').showModal();emite();
+};
+$('bVCer').onclick=()=>$('dViv').close();
+$('bVEnv').onclick=async()=>{
+  try{if(navigator.share)await navigator.share({title:'La Micro en vivo',url:vUrl()});else{await navigator.clipboard.writeText(vUrl());$('vEst').textContent='Link copiado.'}}
+  catch(e){if(e.name!=='AbortError')$('vEst').textContent='Mantén presionado el link para copiarlo.'}
+};
+$('bVFin').onclick=async()=>{
+  $('bVFin').disabled=true;
+  try{while(vOcup)await espera(100);vOcup=true;clearTimeout(vReloj);await vManda(null);vivo=null;vEnv='';vFalla=0;guarda('vivo',null);$('vQr').hidden=true;vEstado('');$('dViv').close()}
+  catch{vEstado('No se pudo cerrar. Revisa tu conexión e intenta otra vez.')}
+  finally{vOcup=false;$('bVFin').disabled=false}
+};
 
 /* ---------- Pantallas ---------- */
 function ver(q){
@@ -733,7 +800,7 @@ $('bAdd').onclick=()=>{
   extra.push({y,t,a});guarda('extra',extra);fuera.delete(limpia(a+' '+t));guarda('fuera',[...fuera]);arma();
   $('nT').value=$('nA').value=$('nY').value='';$('addM').textContent='Canción agregada.';if(!$('vIni').hidden)pintaIni();
 };
-$('bSalir').onclick=()=>{pausa();G=null;graba();$('dAj').close();aviso('');ver('ini')};
+$('bSalir').onclick=()=>{pausa();G=null;graba();emite();$('dAj').close();aviso('');ver('ini')};
 $('bOut').onclick=()=>{pausa();player?.disconnect();player=null;web=null;devId='';tok=null;guarda('tok',null);$('dAj').close();ver('conf')};
 
 $('eqz').innerHTML=Array.from({length:14},(_,i)=>`<rect class="eq" x="${70+i*16+(i>6?3:0)}" y="${84+(i*7)%22}" width="9" height="${52-(i*7)%22}" rx="2"/>`).join('');
