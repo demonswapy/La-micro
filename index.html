@@ -48,6 +48,7 @@ svg.bus{display:block;width:100%;max-height:44vh}
 .marc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .marc div{background:#ffd75a;border-radius:12px;padding:8px 12px;font-size:15px}
 .marc .act{background:var(--ink);color:#fff}
+.marc.muc{grid-template-columns:repeat(3,1fr);gap:6px}.marc.muc div{padding:6px 8px;font-size:13px;line-height:1.3}
 .marc b{display:block;overflow-wrap:anywhere}
 .ruta{position:relative;display:grid;gap:6px;padding-left:30px}
 .ruta::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:6px;border-radius:3px;background:var(--ve)}
@@ -97,7 +98,7 @@ hr{width:100%;border:0;border-top:2px solid #e8dfc2;margin:0}
 <h2>Cómo jugar</h2>
 <div class="chips" id="cMod"></div>
 <div id="soloRuta" style="display:grid;gap:12px">
-<b>Equipos</b><div id="eqs" style="display:grid;gap:8px"></div>
+<b>Equipos o jugadores (hasta 10)</b><div id="eqs" style="display:grid;gap:8px"></div>
 <div class="row"><button id="bMas">Agregar equipo</button><button id="bMen">Quitar equipo</button></div>
 <b>Canciones para ganar</b><div class="chips" id="cMet"></div>
 </div>
@@ -627,7 +628,7 @@ function pinta(){
   const c=canc.get(G.cur),v=G.vista,ruta=G.modo==='ruta',e=G.eq[G.tu];
   $('letr').textContent=v?c.y:'¿QUÉ AÑO?';
   $('sello').innerHTML=v||conf.avi?(noChilena(c)?'<p>NO ES CHILENA</p>':'')+(esNovela(c)?'<p class="nov">ES DE NOVELA: vale el año de la novela</p>':''):'';
-  $('marc').hidden=!ruta;
+  $('marc').hidden=!ruta;$('marc').className=G.eq.length>4?'marc muc':'marc';
   $('marc').innerHTML=G.eq.map((x,i)=>`<div class="${i===G.tu?'act':''}"><b>${esc(x.n)}</b>${x.c.length} de ${G.meta} · ${x.f} ${x.f===1?'ficha':'fichas'}</div>`).join('');
   /* Los datos de la canción solo entran a la página después de tocar Mostrar info */
   $('info').hidden=!v;
@@ -645,7 +646,7 @@ function pinta(){
       a+=G.sl===null?`<p>${esc(e.n)}: elige en tu recorrido dónde va la canción. Después podrán ver la info.</p>`:'';
       if(G.sl!==null){
         const o=G.eq.map((x,i)=>({x,i})).filter(q=>q.i!==G.tu&&q.x.f>0&&!G.rob.some(r=>r.e===q.i)),falta=G.rob.some(r=>r.sl===null);
-        if(!falta&&o.length&&G.rob.length<e.c.length)a+=`<div class="row">${o.map(q=>`<button data-a="rob" data-i="${q.i}">${esc(q.x.n)} intenta robar (1 ficha)</button>`).join('')}</div>`;
+        if(!falta&&o.length&&G.rob.length<e.c.length)a+=(o.length>3?'<p>¿Alguien intenta robar? Cuesta 1 ficha.</p>':'')+`<div class="row">${o.map(q=>`<button data-a="rob" data-i="${q.i}">${esc(q.x.n)}${o.length>3?'':' intenta robar (1 ficha)'}</button>`).join('')}</div>`;
         for(const r of G.rob)a+=`<p><b>${esc(G.eq[r.e].n)}</b>: ${r.sl===null?'elige otro lugar del recorrido.':'robo ubicado.'}</p><button data-a="norob" data-i="${r.e}">Cancelar robo de ${esc(G.eq[r.e].n)}</button>`;
       }
       if(!G.rob.length)a+=`<button data-a="salta" ${e.f<1?'disabled':''}>Cambiar canción (1 ficha)</button>`;
@@ -761,7 +762,7 @@ function pintaIni(){
   $('cCat').innerHTML=Object.keys(CATS).map(k=>chip('checkbox','cat',k,CATS[k],conf.cat.includes(k))).join('');
   $('cDec').innerHTML=[1960,1970,1980,1990,2000,2010,2020].map(d=>chip('checkbox','dec',d,d===1960?'Hasta los 60':d>=2000?d:'Los '+(d-1900),conf.dec.includes(d))).join('');
   $('eqs').innerHTML=conf.eq.map((n,i)=>`<input type="text" maxlength="18" data-e="${i}" aria-label="Nombre del equipo ${i+1}" value="${esc(n)}">`).join('');
-  $('soloRuta').hidden=conf.modo!=='ruta';$('bMas').disabled=conf.eq.length>5;$('bMen').disabled=conf.eq.length<2;
+  $('soloRuta').hidden=conf.modo!=='ruta';$('bMas').disabled=conf.eq.length>9;$('bMen').disabled=conf.eq.length<2;
   $('cuenta').textContent=enMazo().length+' canciones en el mazo.';
   $('bCont').hidden=!G;
 }
